@@ -1,65 +1,73 @@
-import Image from "next/image";
+import Link from "next/link";
+import { getFiles, deleteFile } from "@/lib/api";
 
-export default function Home() {
+export default async function Home() {
+  const files = await getFiles();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="p-6 bg-zinc-950 min-h-screen text-white">
+      <h1 className="text-3xl font-bold mb-4">Streaming App</h1>
+
+      <Link href="/upload">
+        <button className="mb-6 px-4 py-2 bg-blue-600 text-white rounded">
+          Upload
+        </button>
+      </Link>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+        {files.map((f: any) => (
+          <div
+            key={f.name}
+            className="bg-zinc-900 rounded-xl overflow-hidden shadow-lg flex flex-col"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            {/* Poster neutro */}
+            <div className="w-full aspect-[2/3] bg-gradient-to-br from-zinc-800 to-zinc-700 flex items-center justify-center">
+              <div className="text-zinc-500 text-sm">
+                no preview
+              </div>
+            </div>
+
+            {/* Info */}
+            <div className="p-3 flex flex-col gap-1 flex-1">
+              <div className="font-semibold truncate">
+                {f.name}
+              </div>
+
+              <div className="text-xs text-gray-400">
+                {(f.size / 1024 / 1024).toFixed(2)} MB
+              </div>
+
+              <div className="text-xs text-gray-400">
+                {new Date(f.lastModified).toLocaleDateString()}
+              </div>
+
+              {/* Buttons */}
+              <div className="flex gap-2 mt-2">
+                <Link href={`/player/${f.name}`} className="flex-1">
+                  <button className="w-full bg-green-600 hover:bg-green-700 text-sm px-2 py-1 rounded">
+                    Play
+                  </button>
+                </Link>
+
+                <form
+                  action={async () => {
+                    "use server";
+                    await deleteFile(f.name);
+                  }}
+                  className="flex-1"
+                >
+                  <button
+                    type="submit"
+                    className="w-full bg-red-600 hover:bg-red-700 text-sm px-2 py-1 rounded"
+                  >
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
